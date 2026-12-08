@@ -14,24 +14,29 @@
     ...
   }: let
     eachSystem = nixpkgs.lib.genAttrs (import systems);
+
+    # mmdoc 1.0 is a dependency-free Meson C project. Upstream packages it with
+    # drvc (dynamic derivations) since 2026-11-29, which cannot be called with
+    # pkgsStatic; a plain Meson build works on stable Nix and gives the same
+    # recipe for the native and the static binary.
+    mkMmdoc = pkgs:
+      pkgs.stdenv.mkDerivation {
+        pname = "mmdoc";
+        version = mmdoc.shortRev or "dirty";
+        src = mmdoc;
+        nativeBuildInputs = [pkgs.buildPackages.meson pkgs.buildPackages.ninja];
+        mesonBuildType = "release";
+        meta.mainProgram = "mmdoc";
+      };
   in {
     packages = eachSystem (system: let
       pkgs = import nixpkgs {inherit system;};
-      cmarkGfmStatic = pkgs.pkgsStatic.cmark-gfm.overrideAttrs (old: {
-        cmakeFlags = (old.cmakeFlags or []) ++ [
-          "-DCMARK_SHARED=OFF"
-          "-DCMARK_STATIC=ON"
-        ];
-      });
     in {
-      default = mmdoc.packages.${system}.default;
-      inherit (mmdoc.packages.${system}) mmdoc;
+      default = mkMmdoc pkgs;
+      mmdoc = mkMmdoc pkgs;
 
       # A portable binary for Cloudflare Pages' x86_64 Linux build image.
-      mmdoc-static = pkgs.pkgsStatic.callPackage "${mmdoc}/pkgs/mmdoc.nix" {
-        self = mmdoc;
-        cmark-gfm = cmarkGfmStatic;
-      };
+      mmdoc-static = mkMmdoc pkgs.pkgsStatic;
     });
   };
 }
