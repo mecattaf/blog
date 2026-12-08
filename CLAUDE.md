@@ -25,8 +25,9 @@ written to `dist/<markdown-filename>/index.html`.
 
 mmdoc supports CommonMark plus cross-references, GitHub tables, Pandoc-style
 admonitions, and definition lists. Local SVG, JPEG, JPG, WebP, PNG, GIF, and BMP
-files under `content/` are copied to both generated outputs. Article images may
-also use the existing `https://assets.mecattaf.dev/` R2 URLs.
+files under `content/` are copied to both generated outputs. Article images live
+in the repository under `content/images/<article>/`; the old
+`https://assets.mecattaf.dev/` R2 host was retired on 2026-12-08.
 
 ## Build and dependency updates
 
