@@ -39,4 +39,18 @@ done < <(find "$dist_dir" -type f -name index.html -print0)
 # CSS injection loop so the self-contained page is left untouched.
 cp -R "$repo_root/static/providers" "$dist_dir/providers"
 
+# Standalone pages: served at /<name>/ with no site navigation and listed
+# nowhere. Each directory under static/pages holds a prebuilt index.html. A
+# <name>.md beside it is also served as /<name>.txt.
+if [[ -d "$repo_root/static/pages" ]]; then
+  for page in "$repo_root"/static/pages/*/; do
+    name=$(basename "$page")
+    rm -rf -- "${dist_dir:?}/$name"
+    cp -R "$page" "$dist_dir/$name"
+    if [[ -f "$page/$name.md" ]]; then
+      cp "$page/$name.md" "$dist_dir/$name.txt"
+    fi
+  done
+fi
+
 printf 'mmdoc site -> %s\n' "$dist_dir"

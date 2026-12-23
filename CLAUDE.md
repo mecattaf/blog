@@ -21,6 +21,14 @@ mmdoc.
 The first reference in `toc.md` becomes `dist/index.html`. Each later file is
 written to `dist/<markdown-filename>/index.html`.
 
+## Standalone pages
+
+A page that must not sit in the site's navigation goes in
+`static/pages/<name>/` as a prebuilt, self-contained `index.html`. It is served
+at `/<name>/`, links to nothing else on the site, and is not in `toc.md`, the
+search index or `llms.txt`. Put the Markdown source beside it as `<name>.md`;
+the build also serves it as `/<name>.txt`.
+
 ## mmdoc Markdown
 
 mmdoc supports CommonMark plus cross-references, GitHub tables, Pandoc-style
