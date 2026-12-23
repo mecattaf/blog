@@ -12,9 +12,11 @@ A Domicile shell is a JavaScript module whose `Shell` export is a function. Domi
 
 Morphium builds on that contract. It does not use React, and it is not a fork of Manganese. Three small libraries do the work:
 
-- [Idiomorph](https://github.com/bigskysoftware/idiomorph) changes the page. New HTML goes in, and it changes the existing elements in place where it can instead of replacing them. Focus and scroll position survive.
-- [Cordis](https://github.com/cordiverse/cordis) holds the behaviour. Every command, key and surface is a plugin that can be loaded and unloaded while the shell runs.
-- [Yjs](https://github.com/yjs/yjs) holds the layout, so it is still there after `domicile load-shell`.
+- [Idiomorph](https://github.com/bigskysoftware/idiomorph) is the foundation. Every surface reaches the screen through it. New HTML goes in, and it changes the existing elements in place where it can instead of replacing them, so focus and scroll position survive. I use it as published, not a fork.
+- [Cordis](https://github.com/cordiverse/cordis) holds the behaviour. Every command, key and surface is a plugin. A plugin registers what it adds through `ctx.effect()`, and Cordis undoes all of it when the plugin unloads, so a surface can be swapped while the shell runs.
+- [Yjs](https://github.com/yjs/yjs) holds the layout as a document that the laptop and a server both keep, and that an agent can read.
+
+State lives in Yjs, lifetime in Cordis, and pixels go through Idiomorph and CSS.
 
 ## Why
 
@@ -42,7 +44,7 @@ Each surface has three parts, and each part has a different writer.
 <button data-command="workspace 2">2</button>
 ```
 
-One listener on the page turns that into a command, and a plugin answers it.
+One delegated listener turns that into a command, and a plugin answers it.
 
 Here is the core as a sketch. I have not run it. `allowed` is the checker and `run` looks the command up in the table.
 
@@ -60,7 +62,10 @@ export const Shell = (root, domicile) => {
   const fill = (region, html) => {
     const target = page.querySelector(`[data-region="${CSS.escape(region)}"]`);
     if (target && allowed(html)) {
-      Idiomorph.morph(target, html, { morphStyle: "innerHTML" });
+      Idiomorph.morph(target, html, {
+        morphStyle: "innerHTML",
+        ignoreActiveValue: true,
+      });
     }
   };
 
@@ -71,11 +76,22 @@ export const Shell = (root, domicile) => {
 };
 ```
 
+## Why Idiomorph
+
+I looked at morphdom and the libraries around it first. Idiomorph fits a desktop better, for four reasons.
+
+- **It matches by the ids inside an element.** It builds a set of the ids found under each element and matches elements whose sets overlap. A wrapper with no id of its own is still recognised by what it holds, so its subtree is kept and changed in place instead of being rebuilt.
+- **It leaves the focused field alone.** `ignoreActiveValue` keeps what I am typing in a launcher while content streams in around it, and focus is restored after a morph by default.
+- **A change can be refused.** `beforeNodeAdded`, `beforeNodeMorphed` and `beforeNodeRemoved` each stop a change by returning `false`. Morphium uses them as a second fence behind the checker.
+- **It copies no event listeners.** That suits the rule that content carries no behaviour. One delegated listener on the container does the work.
+
+These are stock options and callbacks, so there is no reason to fork it.
+
 ## Windows stay out of the morph
 
 Each window is an `<app>` element, and each browser window is a `<webview window>`. The browser-window guide says a window shows in one view at a time, and that the view drawing it should never be remounted.
 
-So Morphium keeps every window element in one flat layer that Idiomorph never sees. An element is created once when its window opens and removed when the window closes. CSS on that layer places it. Surfaces live in a sibling container, and that container is the only thing that gets morphed. The checker refuses `<app>` and `<webview>` in content.
+So Morphium keeps every window element in one flat layer that Idiomorph never sees. An element is created once when its window opens and removed when the window closes. CSS on that layer places it. Surfaces live in a sibling container, and that container is the only thing that gets morphed. The checker refuses `<app>` and `<webview>` in content, and the morph refuses them again in `beforeNodeAdded`.
 
 ## Motion
 
@@ -94,11 +110,16 @@ Plugins register commands in one table. Morphium describes that table to Domicil
 
 ## Layout
 
-The layout is one Yjs document: a flat map with a record for each window. A copy lives in IndexedDB under a prefixed name, because every shell shares the `domicile://shell` origin. On start, Morphium reads the windows Domicile lists, compares them with the document and writes the difference. Later, a second machine can hold a copy too.
+The layout is one Yjs document. Yjs tracks the layout only, never what a page shows.
 
-## Keeping a surface
+- **A workspace is a layout of addresses.** Each leaf names what it shows: a terminal that lives on a server, or a URL. The address is the identity, so the same layout means the same thing on another machine.
+- **The shell page owns it.** It writes every change I make. A copy lives in IndexedDB under a prefixed name, because every shell shares the `domicile://shell` origin. So the layout survives `domicile load-shell` and works offline.
+- **A server keeps a second copy.** The terminals I work in live on that server, so the layout has to match what the server has. When the laptop reconnects, Morphium reads the real desk, writes the difference into the document as one update, and Yjs exchanges what each side is missing.
+- **An agent can read the desk as a document.** Whether it may also write is not decided. Two writers are the reason to use a merging document and not a simple copy.
 
-A surface that proves itself becomes a plugin: its skeleton and its commands in one folder in the repository. From then on it is edited, not rewritten.
+## Promoting a surface
+
+A surface that proves itself is promoted to a Cordis plugin: its skeleton and its commands in one folder in the repository. From then on it is revised, not rebuilt.
 
 ## Build order
 
