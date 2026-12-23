@@ -6,12 +6,459 @@
 <meta name="robots" content="noindex">
 <title>Morphium</title>
 <style>
-  :root { color-scheme: light dark; }
-  body { font: 17px/1.6 system-ui, sans-serif; max-width: 42rem; margin: 4rem auto; padding: 0 1.25rem; }
+  :root {
+    color-scheme: light dark;
+    --text: #1c1c1c; --muted: #5f5f5f; --rule: #d9d9d9; --wash: #f4f4f2; --link: #1a4f8b; --page: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --text: #e6e6e3; --muted: #a3a3a0; --rule: #3a3a38; --wash: #232321; --link: #8db8ec; --page: #171716; }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--page); }
+  body {
+    margin: 0 auto; padding: 3.5rem 1.25rem 6rem; max-width: 46rem;
+    color: var(--text); font: 17px/1.62 system-ui, -apple-system, "Segoe UI", sans-serif;
+    text-rendering: optimizeLegibility; overflow-wrap: break-word;
+  }
+  h1 { font-size: 2.1rem; line-height: 1.15; margin: 0 0 0.4rem; letter-spacing: -0.01em; }
+  h2 { font-size: 1.4rem; line-height: 1.25; margin: 3rem 0 0.8rem; padding-top: 1.4rem; border-top: 1px solid var(--rule); }
+  h3 { font-size: 1.1rem; line-height: 1.3; margin: 2.1rem 0 0.6rem; }
+  p, ul, ol { margin: 0 0 1rem; }
+  ul, ol { padding-left: 1.4rem; }
+  li { margin: 0.3rem 0; }
+  a { color: var(--link); text-underline-offset: 0.15em; text-decoration-thickness: 0.06em; }
+  code { font: 0.86em/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--wash); padding: 0.1em 0.3em; border-radius: 4px; }
+  a code { color: inherit; }
+  pre { background: var(--wash); padding: 1rem 1.1rem; border-radius: 8px; overflow-x: auto; margin: 0 0 1.2rem; }
+  pre code { background: none; padding: 0; font-size: 0.82em; line-height: 1.55; }
+  .table { overflow-x: auto; margin: 0 0 1.2rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93em; }
+  th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.7rem 0.5rem 0; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 600; white-space: nowrap; }
+  .plain { color: var(--muted); font-size: 0.86rem; margin: 0 0 2rem; }
+  .plain a { color: inherit; }
 </style>
 </head>
 <body>
 <h1>Morphium</h1>
-<p>This page is being rewritten.</p>
+<p>Draft for the maintainer of Domicile, 23 December 2026.</p>
+<p>Morphium is a shell for <a href="https://github.com/cprussin/domicile">Domicile</a>. A model writes each piece of the interface as HTML, and the shell morphs that HTML into the page. A piece that proves itself is promoted to a plugin: a file in the shell's repository, edited from then on and never generated again. The person using it starts from an empty desk and builds the whole shell, one surface at a time.</p>
+<p>Nothing runs yet. I am sending this before writing code because every choice below is still cheap to change, and you know the engine these choices have to live on.</p>
+<p>How to read it:</p>
+<ul>
+<li>Each claim links to the file, pull request or page it comes from, so a model can follow any of them in depth. Repository links are pinned to the commit I read. Domicile links are at <code>bb1ebaed</code> (23 December 2026).</li>
+<li>Everything was read from source and docs. Nothing was run on a desk.</li>
+<li>The questions are collected in &quot;Where I would like your pushback&quot;. If you answer only three, make them 2, 8 and 12.</li>
+</ul>
+<p>The two things I most want are your view of Idiomorph, and your view of the most Chromium-native way to do what Turbo and Datastar do with it.</p>
+<h2 id="the-parts">The parts</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it does in Morphium</th>
+<th>Weight</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/cprussin/domicile">Domicile</a></td>
+<td>Windows, input, the engine, the shell contract</td>
+<td>Everything underneath</td>
+</tr>
+<tr>
+<td><a href="https://github.com/bigskysoftware/idiomorph">Idiomorph</a></td>
+<td>Turns new HTML into the smallest change to the live page</td>
+<td>The foundation</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cordiverse/cordis">Cordis</a></td>
+<td>Holds behaviour as plugins that can be removed cleanly</td>
+<td>The other half</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yjs/yjs">Yjs</a></td>
+<td>Remembers the layout across reloads and disconnects</td>
+<td>Small</td>
+</tr>
+<tr>
+<td><a href="https://tailscale.com/kb/1312/serve">Tailscale</a></td>
+<td>The only wire between the laptop and the server</td>
+<td>Plumbing</td>
+</tr>
+<tr>
+<td><a href="https://github.com/openartifactsai/open-artifacts">Open Artifacts</a></td>
+<td>A document or a sheet beside a conversation</td>
+<td>One kind of window</td>
+</tr>
+</tbody>
+</table></div>
+<p>No framework renders the page. Your docs call the contract framework-agnostic (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/WRITING-A-SHELL.md">WRITING-A-SHELL.md</a>), and the <a href="https://github.com/cprussin/domicile/tree/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/examples/shells/vanilla">vanilla</a>, <a href="https://github.com/cprussin/domicile/tree/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/examples/shells/minimal">minimal</a>, <a href="https://github.com/cprussin/domicile/tree/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/examples/shells/dioxus">dioxus</a> and <a href="https://github.com/cprussin/domicile/tree/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/examples/shells/effects">effects</a> examples show it holds.</p>
+<h2 id="starting-from-nothing">Starting from nothing</h2>
+<p>This is how it should feel to a person who starts with nothing and ends with a whole shell.</p>
+<ol>
+<li><strong>An empty desk.</strong> Domicile starts Morphium and there is almost nothing on screen. A terminal still opens on its usual key, so the desk is usable from the first second.</li>
+<li><strong>The first request.</strong> The person asks for a surface in one sentence. For example: a sidebar that lists the open windows by workspace. The request goes to a model on a server they own.</li>
+<li><strong>The outline is there at once.</strong> The surface's outline is on screen before the model has written anything: named regions, each a placeholder at its final size. Nothing waits for the model, and nothing jumps when content arrives. Domicile draws no frame until <code>Shell</code> returns, so the very first frame can already hold every outline.</li>
+<li><strong>Content arrives while it is written.</strong> The regions fill in as the model writes, item by item. The HTML carries no script. Its buttons only name commands that the shell already knows.</li>
+<li><strong>A change happens in place.</strong> The person says what to change: tighter rows, group by workspace, keep the highlight. The same surface changes where it stands. Whatever did not change is the same element as before, so a field keeps its text and its caret, and a window keeps drawing.</li>
+<li><strong>Keep, then promote.</strong> A version the person likes is kept, and opens next time with no model call. A surface used every day is promoted: its markup, styles and behaviour become a plugin file in the repository, with its commands and its cleanup. From then on it is edited like any other code.</li>
+<li><strong>The next surface.</strong> A launcher, a terminal list, notifications, a lock screen. Each is built from the parts and commands of the ones before it, so it arrives faster and looks related.</li>
+<li><strong>A document beside a conversation.</strong> The person asks an agent for a sheet. It opens as a window next to the chat. A comment on a range of cells goes back to the agent that made the sheet.</li>
+<li><strong>Leaving and coming back.</strong> The lid closes, the shell reloads, or the server drops. Local windows carry on. On return the layout is restored and terminals reattach by address.</li>
+<li><strong>The shell is theirs.</strong> Every surface on screen is a promoted plugin. Using the desk needs no model. The model is only for changing it.</li>
+</ol>
+<h2 id="why-each-part-is-there">Why each part is there</h2>
+<h3 id="idiomorph-the-foundation">Idiomorph: the foundation</h3>
+<p>The model writes HTML as text. It cannot see the live nodes. Something has to map that text onto the page that is already there and change as little as possible. That is a morph, and <a href="https://github.com/bigskysoftware/idiomorph/blob/e695500bcf86f6cdc31220eb6bbbe8fba7d9a1dc/README.md">Idiomorph</a> is the one I chose.</p>
+<p>Why this one:</p>
+<ul>
+<li><strong>It matches by id sets.</strong> An element matches when the ids found beneath it overlap with the new content's. A region stays the same node even when the model reorders or rewraps it (<a href="https://github.com/bigskysoftware/idiomorph/blob/e695500bcf86f6cdc31220eb6bbbe8fba7d9a1dc/CONCEPT.md">CONCEPT.md</a>).</li>
+<li><strong>It moves matched nodes with <code>moveBefore</code></strong> when the browser has it, which keeps focus, frames and other live state (<a href="https://github.com/bigskysoftware/idiomorph/blob/e695500bcf86f6cdc31220eb6bbbe8fba7d9a1dc/src/idiomorph.js">source</a>).</li>
+<li><strong>It has the hooks for a fence.</strong> <code>beforeNodeMorphed</code>, <code>beforeNodeRemoved</code> and <code>beforeAttributeUpdated</code> refuse a change by returning false.</li>
+<li><strong>It is small.</strong> 10.6 kB minified and 3.8 kB gzipped at <a href="https://github.com/bigskysoftware/idiomorph/releases/tag/v0.8.0">0.8.0</a>, no dependencies, 0BSD, an ES module.</li>
+</ul>
+<p>How I plan to use it: unchanged, not forked, behind a small wrapper that one Cordis plugin owns. One morph per finished revision of one surface. Never on windows.</p>
+<p>What I already know is weak, from the source and the issues:</p>
+<ul>
+<li><strong>A silent fallback.</strong> Its <code>moveBefore</code> wrapper calls <code>insertBefore</code> when <code>moveBefore</code> is missing or throws, and says nothing. On your engine that turns a kept <code>&lt;webview&gt;</code> into a reconnected one.</li>
+<li><strong>Scroll and focus.</strong> Scroll position is not handled (<a href="https://github.com/bigskysoftware/idiomorph/issues/26">#26</a>, open). Focus is restored only for an <code>&lt;input&gt;</code> or <code>&lt;textarea&gt;</code> that has an id.</li>
+<li><strong>Animations.</strong> Moving a node to another parent restarts its CSS animations, even with <code>moveBefore</code>. A comment in the source says so, and <a href="https://github.com/bigskysoftware/idiomorph/issues/166">#166</a> measured it. The fix for same-parent reorders is on <code>main</code> only.</li>
+<li><strong>Cost.</strong> Each call parses the whole string and builds id sets for both trees. Skipping unchanged subtrees is still a draft (<a href="https://github.com/bigskysoftware/idiomorph/issues/144">#144</a>, <a href="https://github.com/bigskysoftware/idiomorph/pull/162">PR #162</a>). <a href="https://github.com/bigskysoftware/idiomorph/blob/e695500bcf86f6cdc31220eb6bbbe8fba7d9a1dc/PERFORMANCE.md">PERFORMANCE.md</a> and <a href="https://github.com/bigskysoftware/idiomorph/issues/143">#143</a> cover the rest.</li>
+<li><strong>It does not stream.</strong> Each call removes old nodes that are missing from the new content. Morphing a half-written revision into a live surface would remove the part the model has not reached yet, and with it the state those nodes held. So a morph is the step that commits a revision. It is not the step that shows HTML while it is written.</li>
+<li><strong>Releases are rare.</strong> 0.8.0 is from 5 September 2026, and later fixes sit unreleased on <code>main</code> (<a href="https://github.com/bigskysoftware/idiomorph/blob/e695500bcf86f6cdc31220eb6bbbe8fba7d9a1dc/CHANGELOG.md">CHANGELOG.md</a>, <a href="https://github.com/bigskysoftware/idiomorph/blob/e695500bcf86f6cdc31220eb6bbbe8fba7d9a1dc/ROADMAP.md">ROADMAP.md</a>).</li>
+</ul>
+<h3 id="in-the-wild-turbo-and-datastar">In the wild: Turbo and Datastar</h3>
+<p>Idiomorph's README names two users under &quot;Usage in the wild&quot;. I checked both against their own code.</p>
+<ul>
+<li><strong>Turbo still imports it.</strong> <a href="https://github.com/hotwired/turbo/blob/13fc0db0d017d7313ed0cb4729ce9729c2686cef/src/core/morphing.js">morphing.js</a> is a thin wrapper over <code>Idiomorph.morph</code>. An element marked <code>data-turbo-permanent</code> is left alone, and each morph can be cancelled through an event. Turbo uses it for <a href="https://turbo.hotwired.dev/handbook/page_refreshes">page refreshes</a>, for frames, and for <a href="https://github.com/hotwired/turbo/blob/13fc0db0d017d7313ed0cb4729ce9729c2686cef/src/core/streams/stream_actions.js">stream actions</a> that ask for a morph. Release 8.0.23 pins <code>~0.7.4</code>, and <a href="https://github.com/hotwired/turbo/blob/5fef20d57f1e09dc41c5083f5604fe7bb6a5dea6/package.json">main</a> pins <code>~0.8.0</code>.</li>
+<li><strong>Datastar no longer imports it.</strong> At 1.0.5 its client carries its own TypeScript morph inside the handler for patch events (<a href="https://github.com/starfederation/datastar/blob/fb03989a5fbb5584d15198e1a4bac151a848ef08/library/src/plugins/watchers/patchElements.ts">patchElements.ts</a>). The design is the same: id sets, a pantry, <code>moveBefore</code>. The server sends <a href="https://data-star.dev/reference/sse_events"><code>datastar-patch-elements</code></a> events over server-sent events. Each event carries complete elements that name their target by id, a mode (<code>outer</code>, <code>inner</code>, <code>replace</code>, <code>prepend</code>, <code>append</code>, <code>before</code>, <code>after</code>, <code>remove</code>) and an optional view transition. State travels beside the HTML as <code>datastar-patch-signals</code>. The format every server must produce is in the <a href="https://github.com/starfederation/datastar/blob/fb03989a5fbb5584d15198e1a4bac151a848ef08/sdk/ADR.md">SDK decision record</a>.</li>
+<li><strong>htmx 4 has absorbed the algorithm too</strong>, as its <code>innerMorph</code> and <code>outerMorph</code> swaps (<a href="https://github.com/bigskysoftware/htmx/blob/b3ad39a947fe6ee48dd5e9958959e24964dac430/www/src/content/docs/morphing-swaps-guide.md">guide</a>).</li>
+</ul>
+<p>So two of the three best-known users now carry their own copy, and only Turbo depends on the library. I read that as: the algorithm is proven, and the package is optional.</p>
+<p>The two shapes differ, and Morphium has to pick one:</p>
+<ul>
+<li><strong>Turbo's shape.</strong> Render the whole page again, morph everything, keep the permanent elements.</li>
+<li><strong>Datastar's shape.</strong> A long-lived stream of small events. Each one is a complete element addressed by id.</li>
+</ul>
+<p>Morphium's surfaces are written one at a time, so Datastar's shape is closer: one surface per event, addressed by its id, with the layout travelling beside it. From Turbo I would take two things. The first is the permanent fence, for windows. The second is the refresh, as the way back after the shell reloads: render every kept surface from its saved source and morph once.</p>
+<h3 id="cordis-behaviour-and-lifetime">Cordis: behaviour and lifetime</h3>
+<p>Generated HTML carries no script, and your shell page would refuse it anyway. So behaviour needs a home with a clear lifetime. That is <a href="https://github.com/cordiverse/cordis/blob/8dece7f6eaa8ee464ac62a2982476056f635cecf/README.md">Cordis</a>.</p>
+<ul>
+<li>A plugin is a function that is given a context.</li>
+<li>Everything a plugin adds goes through <a href="https://github.com/cordiverse/cordis/blob/8dece7f6eaa8ee464ac62a2982476056f635cecf/docs/guide/essentials/effects.md"><code>ctx.effect()</code></a> and is undone when the plugin is disposed.</li>
+<li>A plugin names the services it needs with <code>inject</code> and waits until they exist.</li>
+<li>Each <code>ctx.use()</code> returns a <a href="https://github.com/cordiverse/cordis/blob/8dece7f6eaa8ee464ac62a2982476056f635cecf/docs/guide/advanced/fiber.md">fiber</a>, one running instance that can be disposed.</li>
+</ul>
+<p>The <a href="https://arxiv.org/abs/2608.25512">paper</a> behind it states the guarantee I want: removing a component reverts everything it did.</p>
+<p>In Morphium there is one Cordis context in the shell page. Each surface, command and key binding is a plugin. Removing a surface removes its region, its listeners, its key grabs and the commands it answers. A click in generated HTML reaches behaviour through one delegated listener that reads a command name from the element.</p>
+<p>Promotion means the behaviour becomes a module file under the shell root, loaded with <code>import()</code> and <code>ctx.use()</code>. Your page refuses <code>blob:</code> and <code>data:</code> scripts and code built from strings (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/SHELL-PACKAGING.md#scripts">SHELL-PACKAGING.md, Scripts</a>), so a file is the only way a promoted surface can run. The platform enforces the split I wanted anyway: generated things are markup, kept things are files.</p>
+<p>What I already know is weak:</p>
+<ul>
+<li><strong>It is not stable.</strong> The current release is <a href="https://github.com/cordiverse/cordis/releases/tag/v4.0.0-rc.16">4.0.0-rc.16</a> (20 December 2026). The README says the API may change without notice, and this release renames events and moves built-in hosts to symbol keys. I would pin one version.</li>
+<li><strong>Only the core fits your script rule.</strong> I searched the core package and found no <code>eval</code> and no <code>new Function</code>. The declarative loader beside it builds a <code>new Function</code> around <code>eval</code> when it loads (<a href="https://github.com/cordiverse/cordis/blob/8dece7f6eaa8ee464ac62a2982476056f635cecf/packages/spec/src/expression.ts#L7-L11">expression.ts</a>), and its <a href="https://github.com/cordiverse/cordis/blob/8dece7f6eaa8ee464ac62a2982476056f635cecf/packages/hmr/README.md">hot reload</a> needs Node internals. So plugins are wired in code, and <code>domicile dev</code> covers reload during development. Nobody has run Cordis in a shell page.</li>
+<li><strong>It reverts. It does not confine.</strong> A plugin can reach everything the page can. Your compartments plan (<a href="https://github.com/cprussin/domicile/issues/3588">#3588</a>) is the relevant work.</li>
+</ul>
+<p>Where it comes from: Cordis grew out of <a href="https://github.com/koishijs/koishi">Koishi</a>. DeepSeek Harness vendors it (<a href="https://github.com/deepseek-ai/deepseek-harness/blob/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/vendor/README.md#L9-L20">manifest</a>), hosts the <a href="https://deepseek-harness.github.io/deepseek-harness/reference/cordis-primer">primer</a> that Cordis's README links, and has a <a href="https://github.com/deepseek-ai/deepseek-harness/blob/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/docs/user/develop/practice/dynamic-cordis.md">creator mode</a> in which a model writes persistent plugins from a prompt. That is the closest public thing to promotion.</p>
+<h3 id="yjs-the-layout-s-memory">Yjs: the layout's memory</h3>
+<p>This is a small part. <a href="https://github.com/yjs/yjs">Yjs</a> holds the layout and nothing else: which leaves exist, where they sit, and what each one points at. A leaf is an address that means the same thing on any machine: a terminal session on the server, a URL, an app. Yjs does not hold what a window shows.</p>
+<p>The laptop owns the layout and writes every change. The server keeps a copy. After a reload or a disconnect, the shell reads the real desk from Domicile, writes the difference into the document as one update, and the two copies exchange what each is missing. In the page it lives in IndexedDB (<a href="https://github.com/yjs/y-indexeddb">y-indexeddb</a>) under a prefixed name, because all shells share one origin (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/WRITING-A-SHELL.md#L83-L86">WRITING-A-SHELL.md</a>). The server copy would sync over <a href="https://github.com/yjs/y-websocket">y-websocket</a>.</p>
+<p>The reason it exists is in your <a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/KNOWN-GAPS.md">KNOWN-GAPS.md</a>: hot-swapping a shell reloads the page, so a shell loses state kept in its page. A shell that changes itself all day reloads often.</p>
+<p>What I am unsure of:</p>
+<ul>
+<li><strong>Agents can already read the desk.</strong> <a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/CLI.md#L765-L876"><code>domicile mcp</code></a> lets an agent list windows and act on them, over HTTP too. So Yjs is not needed for that. Its job is memory, and a copy on the server.</li>
+<li><strong>One writer may not need it.</strong> If only the laptop writes, a versioned file with compare-and-set would do. A merging document earns its place only if a second writer, such as an agent on the server, is allowed.</li>
+<li><strong>Yjs has no move.</strong> The layout would be stored flat, by address, and not as a tree. <a href="https://github.com/loro-dev/loro">Loro</a> has a movable tree. <a href="https://github.com/automerge/automerge">Automerge</a> is the other obvious alternative.</li>
+</ul>
+<h3 id="tailscale-the-wire">Tailscale: the wire</h3>
+<p>The laptop is thin. It runs the shell and the local windows. A server holds the terminals, the agents, the files and the model. The tailnet is the only wire between them. It also supplies identity, so no service needs its own login (<a href="https://tailscale.com/kb/1324/grants">grants</a>).</p>
+<p>The Rex terminal works this way and is my model for it: the server owns the sessions, and a client can vanish and reattach (<a href="https://www.superlogical.com/rex/docs/linux/remote-access">remote access</a>, <a href="https://www.superlogical.com/rex/docs/features/session-restore">session restore</a>).</p>
+<p>For a shell page this means three connections. None is tested.</p>
+<ol>
+<li>A streamed <code>fetch</code> from <code>domicile://shell</code> to the server, carrying a surface as the model writes it.</li>
+<li>A <code>wss://</code> socket to the server, for the layout copy.</li>
+<li>A <code>&lt;webview&gt;</code> on an HTTPS address on the tailnet, in a persistent partition (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/SHELL-BROWSER-WINDOWS.md#L224-L240">Partitions</a>), for pages the server serves.</li>
+</ol>
+<p>Terminals do not go through the shell page. They keep their own route over the tailnet.</p>
+<p>What I expect to meet:</p>
+<ul>
+<li><strong>Secure addresses only.</strong> The page's policy limits scripts only, but the page is cross-origin isolated (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/architecture/DOMICILE-SCHEME.md">DOMICILE-SCHEME.md</a>), so I expect plain <code>http://</code> and <code>ws://</code> to be refused as mixed content. Tailscale gives each machine an HTTPS name (<a href="https://tailscale.com/kb/1312/serve">Serve</a>, <a href="https://tailscale.com/kb/1081/magicdns">MagicDNS</a>, <a href="https://tailscale.com/kb/1153/enabling-https">HTTPS certificates</a>).</li>
+<li><strong>Named origins.</strong> <a href="https://github.com/cprussin/domicile/issues/3627">#3627</a> and the draft <a href="https://github.com/cprussin/domicile/pull/3669">#3669</a> would limit the page to origins named in <code>package.json</code>, with no wildcard (<a href="https://github.com/cprussin/domicile/blob/a6cd46ecdb95668ef0bcdafaf70b850712e38afc/docs/SHELL-PACKAGING.md#network">proposed text</a>). A tailnet name is different for every user and is known only after install.</li>
+</ul>
+<h3 id="open-artifacts-documents-beside-a-conversation">Open Artifacts: documents beside a conversation</h3>
+<p>When a person asks an agent for a document, a sheet or a deck, Morphium should not draw it. <a href="https://github.com/openartifactsai/open-artifacts/blob/713688f9ee82f34afb161a27a5f6dcbd1d090537/README.md">Open Artifacts</a> already does this. An agent writes a plain folder of files. A daemon serves a real editor for it. The person edits and comments. &quot;Send to agent&quot; returns the comments to the session that owns the artifact, and a command on the agent's side blocks until that happens.</p>
+<p>In Morphium:</p>
+<ul>
+<li>The artifact opens as a window beside the conversation.</li>
+<li>A comment on a region goes back to the right agent thread, by Open Artifacts' own rules (<a href="https://github.com/openartifactsai/open-artifacts/blob/713688f9ee82f34afb161a27a5f6dcbd1d090537/docs/integrating/wake.md#L28-L74">wake routing</a>). It does not go to whichever chat has focus.</li>
+<li>It is private by default. The library lives on the server and is reached over the tailnet, through its HTTPS listener or one forwarded port (<a href="https://github.com/openartifactsai/open-artifacts/blob/713688f9ee82f34afb161a27a5f6dcbd1d090537/docs/settings.md#L754-L839">settings</a>). Publishing is a separate, deliberate step.</li>
+</ul>
+<p>There are three ways to show it, and I have not chosen:</p>
+<ul>
+<li>A frame inside the shell page. The <a href="https://github.com/openartifactsai/open-artifacts/blob/713688f9ee82f34afb161a27a5f6dcbd1d090537/docs/integrating/embedding.md">embedding guide</a> allows a host page on a custom scheme. The <a href="https://github.com/openartifactsai/open-artifacts/blob/713688f9ee82f34afb161a27a5f6dcbd1d090537/docs/integrating.md">integration overview</a> lists the levels.</li>
+<li>A <code>&lt;webview&gt;</code> on the editor's address. The guide has a <a href="https://github.com/openartifactsai/open-artifacts/blob/713688f9ee82f34afb161a27a5f6dcbd1d090537/docs/integrating/embedding.md#L341-L355">checklist</a> for web views.</li>
+<li>Its desktop app, which is <a href="https://github.com/openartifactsai/open-artifacts/blob/713688f9ee82f34afb161a27a5f6dcbd1d090537/apps/desktop/package.json">Electron</a>, through <code>domicile open --electron</code>.</li>
+</ul>
+<p>The same loop should later serve generated surfaces: point at a region, comment, and the comment reaches the agent that wrote it.</p>
+<h2 id="what-morphium-leans-on-in-domicile">What Morphium leans on in Domicile</h2>
+<h3 id="the-contract">The contract</h3>
+<ul>
+<li><strong>A shell is a module.</strong> Its <code>Shell</code> export is called with the empty body and the <code>domicile</code> object (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/WRITING-A-SHELL.md">WRITING-A-SHELL.md</a>).</li>
+<li><strong>No frame until <code>Shell</code> returns</strong> (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/architecture/DOMICILE-SCHEME.md">DOMICILE-SCHEME.md</a>). The first frame can hold every placeholder.</li>
+<li><strong>Script runs only from the shell's own files.</strong> Inline script, <code>on…</code> attributes, <code>javascript:</code> addresses, <code>eval</code> and <code>new Function</code> are refused. Styles are not limited (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/SHELL-PACKAGING.md#scripts">SHELL-PACKAGING.md, Scripts</a>). The whole design rests on this: generated HTML is inert on your page by the platform's rule, and not only by my checker.</li>
+<li><strong>One page for the desk</strong> (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/architecture/ONE-PAGE-FOR-THE-DESK.md">ONE-PAGE-FOR-THE-DESK.md</a>). There is one document to morph, not one per monitor.</li>
+<li><strong>Shell commands.</strong> A shell lists commands and answers them, and <code>domicile send-shell</code> calls them from outside (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/CLI.md">CLI.md</a>). A click and an agent's call can be the same command.</li>
+</ul>
+<h3 id="windows-stay-out-of-the-morph">Windows stay out of the morph</h3>
+<ul>
+<li>An <code>&lt;app&gt;</code> keeps its window when it is removed or moved (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/platform/core/engine/src/third_party/blink/renderer/core/html/domicile/html_app_element.cc#L211-L219">html_app_element.cc</a>).</li>
+<li>A <code>&lt;webview&gt;</code> drops its page when it is removed, unless the removal is part of a <code>moveBefore</code> (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/platform/core/engine/src/third_party/blink/renderer/core/html/domicile/html_web_view_element.cc#L295-L305">html_web_view_element.cc</a>). That exception arrived with <a href="https://github.com/cprussin/domicile/pull/3543">#3543</a>, merged on 23 December 2026 (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/.changeset/a-webview-that-loses-its-page-fails-cleanly.md">changeset</a>). <a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/platform/sdk/core/docs/ELEMENTS.md#L99-L101">ELEMENTS.md</a> describes the other case: a view moved with <code>insertBefore</code> connects again, and a <code>src</code> view loads again.</li>
+<li>A <code>&lt;webview&gt;</code>'s <code>window</code>, <code>profile</code>, <code>partition</code> and <code>private</code> are read once, when it connects (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/platform/core/engine/src/third_party/blink/renderer/core/html/domicile/html_web_view_element.cc">source</a>). A window shows in one view at a time, and the view drawing it must never be remounted (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/SHELL-BROWSER-WINDOWS.md">SHELL-BROWSER-WINDOWS.md</a>).</li>
+</ul>
+<p>So Morphium keeps every <code>&lt;app&gt;</code> and <code>&lt;webview&gt;</code> in a flat layer that no morph touches, and places them over the slots that surfaces leave for them. It also fences those tags in the morph callbacks, in case one ever ends up inside a surface.</p>
+<h3 id="motion">Motion</h3>
+<ul>
+<li><strong>Compositor properties only.</strong> Your <a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/tools/testing/animated-properties/README.md">animated-properties check</a> reads the sources in your repository. It cannot see CSS that a model writes at run time, so Morphium has to hold generated CSS to the same list itself (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/architecture/MOTION.md">MOTION.md</a>).</li>
+<li><strong>Shader effects</strong> work in <code>filter</code> and <code>backdrop-filter</code>, on windows and on view-transition pseudo-elements (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/SHELL-SHADER-EFFECTS.md">SHELL-SHADER-EFFECTS.md</a>).</li>
+<li><strong>View transitions over live windows already ship.</strong> Manganese's theme switch runs a same-document view transition on a page with live <code>&lt;app&gt;</code> elements (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/platform/sdk/component-library/src/ThemeSwitch/theme-core.ts">theme-core.ts</a>, <a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/SHELL-DESKTOP-EVENTS.md">SHELL-DESKTOP-EVENTS.md</a>).</li>
+</ul>
+<h3 id="your-electron-work-as-i-read-it">Your Electron work, as I read it</h3>
+<p>I see two phases in your pull requests.</p>
+<ul>
+<li><strong>Until 7 September 2026, the shell ran inside Electron.</strong> <a href="https://github.com/cprussin/domicile/pull/14">#14</a> replaced the CEF spike. <a href="https://github.com/cprussin/domicile/pull/17">#17</a> corrected the compositing plan. <a href="https://github.com/cprussin/domicile/pull/181">#181</a> proposed backing <code>&lt;app&gt;</code> with a <code>cc::SurfaceLayer</code>, which is why a window takes CSS like any other element. <a href="https://github.com/cprussin/domicile/pull/204">#204</a>, <a href="https://github.com/cprussin/domicile/pull/211">#211</a> and <a href="https://github.com/cprussin/domicile/pull/215">#215</a> removed Electron. The reasoning is in <a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/architecture/ENGINE-FORK.md">ENGINE-FORK.md</a> and the numbers are in <a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/architecture/ENGINE-FORK-MEASUREMENTS.md">ENGINE-FORK-MEASUREMENTS.md</a>.</li>
+<li><strong>Since 13 November 2026, installed Electron apps run on Domicile's engine</strong> and not on the Electron they bundle. <a href="https://github.com/cprussin/domicile/pull/2091">#2091</a> is the plan. <a href="https://github.com/cprussin/domicile/pull/2200">#2200</a> plans Node in the page, and <a href="https://github.com/cprussin/domicile/pull/2201">#2201</a> builds Electron's Node into the engine. <a href="https://github.com/cprussin/domicile/pull/3112">#3112</a> makes the benchmark fair. <a href="https://github.com/cprussin/domicile/pull/3257">#3257</a> takes apps only once a shell's page is up. <a href="https://github.com/cprussin/domicile/pull/3374">#3374</a> refuses an app the engine cannot run. The design is <a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/architecture/ELECTRON-APPS.md">ELECTRON-APPS.md</a>, it shipped in 1.3.0 (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/RELEASE-NOTES.md">release notes</a>), and <a href="https://github.com/cprussin/domicile/issues/3547">#3547</a> tracks the popular apps.</li>
+</ul>
+<p>What I take from it: one Chromium runs the whole desk, meaning the shell, the browser and the Electron apps. Morphium is the same bet made inside the page. There is no second runtime there either, and the platform's own features come before any library.</p>
+<p>It also gives Morphium something concrete. An Electron app's views are listed to the shell, which may lay them out its own way (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/SHELL-BROWSER-WINDOWS.md#views">SHELL-BROWSER-WINDOWS.md, Views</a>). A chat app's view could sit beside a document surface as two elements in one page.</p>
+<h2 id="doing-the-same-the-chromium-way">Doing the same, the Chromium way</h2>
+<p>Your engine is pinned to Chromium 162.0.8230.0 (<a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/platform/core/engine/CHROMIUM_VERSION">CHROMIUM_VERSION</a>, <a href="https://github.com/cprussin/domicile/pull/3403">#3403</a>) and follows trunk closely. A shell on it can lean on features that most web pages cannot assume yet.</p>
+<p>I found no native morph in Chromium. If one is coming, I would rather wait for it than ship a library. Until then, this is the path I would take.</p>
+<ol>
+<li><strong>Stream into a draft, natively.</strong> <code>fetch</code> the model's output and pipe it into a draft element with <code>streamHTML()</code>, which parses as the text arrives and takes a sanitizer. <code>&lt;template for&gt;</code> with <code>&lt;?marker&gt;</code> and <code>&lt;?start&gt;</code> placeholders lets one stream fill named regions out of order, with placeholder content shown until then (<a href="https://developer.chrome.com/docs/web-platform/declarative-partial-updates">declarative partial updates</a>). This replaces a script loop that parses the growing string again every fraction of a second.</li>
+<li><strong>Sanitize with the platform.</strong> The <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTML_Sanitizer_API">Sanitizer API</a> takes the place of a hand-written allow-list. The page's script rule stays as the backstop.</li>
+<li><strong>Commit once, with Idiomorph.</strong> When a revision is complete, morph the draft's nodes into the live surface. One call, with nodes and not a string, so nothing is parsed twice.</li>
+<li><strong>Animate the commit inside one surface.</strong> An <a href="https://developer.chrome.com/blog/element-scoped-view-transitions">element-scoped view transition</a> captures only that surface. The windows and the rest of the desk stay live. New nodes enter through <a href="https://developer.chrome.com/blog/entry-exit-animations"><code>@starting-style</code></a>, and a surface that grows animates with <a href="https://developer.chrome.com/docs/css-ui/animate-to-height-auto"><code>interpolate-size</code></a>.</li>
+<li><strong>Fence.</strong> The callbacks refuse <code>&lt;app&gt;</code>, <code>&lt;webview&gt;</code> and anything marked as kept, and refuse changes to attributes the shell sets at run time, such as <code>frozen</code>.</li>
+<li><strong>Isolate each surface.</strong> <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/contain"><code>contain</code></a> and <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/content-visibility"><code>content-visibility</code></a> keep one surface's layout from costing the others. <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@scope"><code>@scope</code></a> keeps a model's CSS inside its surface.</li>
+<li><strong>Behaviour without script in the markup.</strong> <a href="https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API">Invoker commands</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/API/Popover_API">popover</a> and <a href="https://developer.chrome.com/docs/css-ui/anchor-positioning-api">anchor positioning</a> cover buttons, menus and placement with attributes and CSS.</li>
+<li><strong>Yield.</strong> <a href="https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/yield"><code>scheduler.yield()</code></a> between surfaces, so one long morph does not hold up input.</li>
+</ol>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Chrome</th>
+<th>What it replaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://developer.chrome.com/blog/movebefore-api"><code>Element.moveBefore()</code></a></td>
+<td>133</td>
+<td>Remove and insert, which loses state</td>
+</tr>
+<tr>
+<td><a href="https://developer.chrome.com/docs/web-platform/view-transitions">Same-document view transitions</a></td>
+<td>111</td>
+<td>Hand-written animation around a change</td>
+</tr>
+<tr>
+<td><a href="https://developer.chrome.com/blog/element-scoped-view-transitions">Element-scoped view transitions</a></td>
+<td>147, experimental</td>
+<td>Whole-page transitions that capture every window</td>
+</tr>
+<tr>
+<td><a href="https://developer.chrome.com/blog/view-transitions-in-2025"><code>view-transition-name: match-element</code></a></td>
+<td>137</td>
+<td>A unique name per element, made by hand</td>
+</tr>
+<tr>
+<td><a href="https://developer.mozilla.org/en-US/docs/Web/API/HTML_Sanitizer_API">Sanitizer API</a>, <code>setHTML()</code></td>
+<td>146</td>
+<td>A hand-written allow-list for model HTML</td>
+</tr>
+<tr>
+<td><a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/parseHTMLUnsafe_static"><code>setHTMLUnsafe()</code>, <code>parseHTMLUnsafe()</code></a></td>
+<td>124</td>
+<td><code>DOMParser</code>, which does not attach declarative shadow roots</td>
+</tr>
+<tr>
+<td><a href="https://developer.chrome.com/docs/web-platform/declarative-partial-updates"><code>streamHTML()</code> and its family</a></td>
+<td>157, experimental</td>
+<td>Parsing the whole string again on every tick</td>
+</tr>
+<tr>
+<td><a href="https://developer.chrome.com/docs/web-platform/declarative-partial-updates"><code>&lt;template for&gt;</code></a></td>
+<td>150, experimental</td>
+<td>A shell-made protocol for named regions</td>
+</tr>
+<tr>
+<td><a href="https://developer.chrome.com/docs/web-platform/declarative-partial-updates"><code>Response.textStream()</code></a></td>
+<td>151, experimental</td>
+<td>Wiring a text decoder by hand</td>
+</tr>
+<tr>
+<td><a href="https://developer.chrome.com/blog/entry-exit-animations"><code>@starting-style</code></a></td>
+<td>117</td>
+<td>Waiting a frame before adding an enter class</td>
+</tr>
+<tr>
+<td><a href="https://developer.chrome.com/docs/css-ui/animate-to-height-auto"><code>interpolate-size</code></a></td>
+<td>129, experimental</td>
+<td>Measuring heights to animate to <code>auto</code></td>
+</tr>
+<tr>
+<td><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@scope"><code>@scope</code></a></td>
+<td>118</td>
+<td>Prefixing every selector a model writes</td>
+</tr>
+<tr>
+<td><a href="https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API">Invoker commands</a></td>
+<td>135</td>
+<td>A delegated click listener for simple cases</td>
+</tr>
+<tr>
+<td><a href="https://developer.mozilla.org/en-US/docs/Web/API/Popover_API">Popover</a></td>
+<td>114</td>
+<td>Stacking and outside-click code for menus</td>
+</tr>
+<tr>
+<td><a href="https://developer.chrome.com/blog/scoped-registries">Scoped custom element registries</a></td>
+<td>146</td>
+<td>Tag-name clashes between promoted surfaces</td>
+</tr>
+<tr>
+<td><a href="https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/yield"><code>scheduler.yield()</code></a></td>
+<td>129</td>
+<td><code>setTimeout(0)</code> between chunks of work</td>
+</tr>
+</tbody>
+</table></div>
+<p>The versions come from MDN's <a href="https://github.com/mdn/browser-compat-data">browser-compat-data</a> 8.1.14 (17 December 2026). &quot;Experimental&quot; is its own mark. All are at or below your pin, but I have not checked what your build turns on. Chrome's own article says the streaming methods were behind a flag from 148.</p>
+<p>A sketch of the two halves. It has not run.</p>
+<pre><code class="language-js">import { Idiomorph } from &quot;./idiomorph.esm.js&quot;;
+
+// Elements a morph must never touch.
+const kept = (node) =&gt;
+  node instanceof Element &amp;&amp; node.matches(&quot;app, webview, [data-keep]&quot;);
+const fence = {
+  beforeNodeMorphed: (from) =&gt; !kept(from),
+  beforeNodeRemoved: (node) =&gt; !kept(node),
+};
+
+export const Shell = (root, domicile) =&gt; {
+  const windows = document.createElement(&quot;div&quot;); // every &lt;app&gt; and &lt;webview&gt;, flat
+  const surfaces = document.createElement(&quot;div&quot;); // everything a model writes
+  const drafts = document.createElement(&quot;div&quot;); // revisions still arriving
+  drafts.hidden = true;
+  root.append(windows, surfaces, drafts);
+  surfaces.innerHTML = outlines; // every placeholder, in the first frame
+};
+
+// One revision of one surface: stream into a draft, then commit once.
+const revise = async (surface, draft, response) =&gt; {
+  await response.textStream().pipeTo(draft.streamHTML());
+  const commit = () =&gt;
+    Idiomorph.morph(surface, draft.childNodes, {
+      morphStyle: &quot;innerHTML&quot;,
+      callbacks: fence,
+    });
+  await surface.startViewTransition(commit).finished;
+};
+</code></pre>
+<p>What I expect you might say:</p>
+<ul>
+<li><strong>Why morph at all?</strong> With stable ids, a keyed renderer keeps nodes by construction. A morph is a heuristic. My answer is that the input is text from a model that cannot see the nodes. But that only works if ids stay stable, and the shell has to enforce it.</li>
+<li><strong>The platform already patches named regions.</strong> With <code>&lt;template for&gt;</code>, a morph may be needed only for revisions, or not at all.</li>
+<li><strong>Cost on a desk.</strong> <a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/KNOWN-GAPS.md">KNOWN-GAPS.md</a> says a chrome repaint damages the whole output. Many small changes may cost more here than in a tab.</li>
+<li><strong>Silent degradation.</strong> A fallback to <code>insertBefore</code> reloads a <code>&lt;webview src&gt;</code> with no error.</li>
+<li><strong>Library risk.</strong> The fixes a shell needs are on <code>main</code> only, and two of the three large users have left the package.</li>
+</ul>
+<h2 id="where-i-would-like-your-pushback">Where I would like your pushback</h2>
+<p><strong>Idiomorph and the engine</strong></p>
+<ol>
+<li>Is a framework-free shell that morphs model-written HTML into the shell page something you want Domicile to support? What in the engine do you expect it to fight?</li>
+<li>What is your view of Idiomorph itself? Should Morphium import it, carry a port cut down to what a Chromium-only shell needs, as Datastar and htmx now do, or use something else: <a href="https://github.com/yippee-fun/morphlex">Morphlex</a>, a keyed renderer, or nothing?</li>
+<li>Is &quot;a <code>&lt;webview&gt;</code> keeps its page through <code>moveBefore</code>&quot; now part of the contract a shell may rely on, and which release carries it? What should a plain remove and insert of the same <code>&lt;webview&gt;</code> do?</li>
+<li>Should a shell ever move a window element, or always keep a flat window layer and move windows by CSS only?</li>
+<li>Chrome restarts CSS animations when <code>moveBefore</code> changes the parent. Does the same hold for compositor animations and shader arguments on <code>&lt;app&gt;</code> and <code>&lt;webview&gt;</code>?</li>
+<li>What does one small change to the shell page cost today, given whole-output damage? Should a shell batch its changes to one per frame?</li>
+<li>Does input to <code>&lt;app&gt;</code> and <code>&lt;webview&gt;</code> wait on the shell's main thread? What is the longest task you would accept from a shell?</li>
+</ol>
+<p><strong>The Chromium way</strong></p>
+<ol start="8">
+<li>Which platform features would you rather a shell use than a library? In particular, are the streaming insertion methods, <code>&lt;template for&gt;</code> and element-scoped view transitions on in your build, or behind a flag? May a shell depend on a flag?</li>
+<li>Does an element-scoped view transition behave next to live <code>&lt;app&gt;</code> and <code>&lt;webview&gt;</code> elements? Where does input go while it runs?</li>
+<li>Is &quot;MDN's Chrome version is at or below the pin&quot; a safe rule for shell authors, or does the fork turn features off? Is there any promise across pin rolls?</li>
+<li>Is there engine help you would add for streaming HTML into the shell page? Do you know of a native morph on its way?</li>
+</ol>
+<p><strong>Trust and the network</strong></p>
+<ol start="12">
+<li>Is this split acceptable to you: generated content is script-free HTML in the trusted page, and behaviour is a promoted file? Or should a surface live in a sandboxed frame or an app module until it is promoted? Would a fixed catalog of components, as in <a href="https://github.com/google/A2UI">A2UI</a>, be the safer design?</li>
+<li>How does a shell whose surfaces change at run time fit the permissions plan (<a href="https://github.com/cprussin/domicile/issues/3642">#3642</a>), version pinning and provenance? Would compartments (<a href="https://github.com/cprussin/domicile/issues/3588">#3588</a>) cover plugins loaded by a host such as Cordis?</li>
+<li>Under <a href="https://github.com/cprussin/domicile/issues/3627">#3627</a>, where does a shell name the user's own server, when that name differs for every user? Or should the shell page never talk to another machine, and leave that to <code>&lt;webview&gt;</code> pages or to processes the shell starts?</li>
+<li>Is <code>domicile://shell</code> a secure context, and do Chromium's local-network checks apply to a tailnet address?</li>
+</ol>
+<p><strong>The parts</strong></p>
+<ol start="16">
+<li>Cordis: would you carry a pre-1.0 plugin framework, or write a small registry with the same undo-on-unload rule?</li>
+<li>Layout: should a shell expose its layout through <code>domicile mcp</code> and not through a document of its own? Is IndexedDB under the shared origin the right durable home, or a file?</li>
+<li>Open Artifacts: a frame in the shell page, a <code>&lt;webview&gt;</code>, or its Electron app?</li>
+<li>Electron views: is laying out an app's view away from its window, beside a shell surface, a use you support? Do apps' own layout assumptions break?</li>
+<li>Motion: would you expose the animated-properties rule at run time, for example as a console warning on the shell page, so generated CSS can be held to it?</li>
+<li>First impression: is an empty desk a fair start for a public shell, or should it ship working defaults that the user replaces surface by surface?</li>
+</ol>
+<h2 id="more-reference-points">More reference points</h2>
+<p>These are not linked above.</p>
+<p><strong>Domicile</strong></p>
+<ul>
+<li><a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/HOW-IT-WORKS.md">HOW-IT-WORKS.md</a></li>
+<li><a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/platform/core/engine/README.md">engine README</a>, on why the fork is a patch series</li>
+<li><a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/architecture/ENGINE-FORK-CHROMIUM-NOTES.md">ENGINE-FORK-CHROMIUM-NOTES.md</a></li>
+<li><a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/platform/core/engine/docs/BUILD-MACHINE.md#moving-the-pin">BUILD-MACHINE.md, Moving the pin</a></li>
+<li><a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/architecture/RUNTIME-SANDBOX.md">RUNTIME-SANDBOX.md</a></li>
+<li><a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/docs/RUNNING-A-DESKTOP.md">RUNNING-A-DESKTOP.md</a>, for engine flags</li>
+<li><a href="https://github.com/cprussin/domicile/blob/bb1ebaed2f53151d8d81eda2d7c0568d049fed04/platform/core/engine/patches/0361-domicile-a-webview-moved-as-its-guest-takes-focus-le.patch">Patch 0361</a>, focus when a <code>&lt;webview&gt;</code> moves</li>
+<li><a href="https://github.com/cprussin/domicile/issues/3637">#3637</a>, web page access one site at a time</li>
+</ul>
+<p><strong>Morphing</strong></p>
+<ul>
+<li><a href="https://github.com/hotwired/turbo/blob/13fc0db0d017d7313ed0cb4729ce9729c2686cef/src/core/drive/morphing_page_renderer.js">Turbo's page renderer for morphing</a></li>
+<li><a href="https://github.com/starfederation/datastar/tree/fb03989a5fbb5584d15198e1a4bac151a848ef08/sdk/test/get-cases/patchElementsWithAllOptions">Datastar's wire format as a test case</a></li>
+<li><a href="https://github.com/bigskysoftware/idiomorph/issues/132">Idiomorph #132</a>, input values during a morph, filed by Datastar's author</li>
+<li><a href="https://github.com/patrick-steele-idem/morphdom">morphdom</a>, the ancestor</li>
+<li><a href="https://github.com/phoenixframework/phoenix_live_view/blob/27cc8be10e7ae89732f61fc6ce948bf9a2be68b1/assets/js/phoenix_live_view/dom_patch.ts">Phoenix LiveView's patcher</a></li>
+<li><a href="https://github.com/alpinejs/alpine/blob/5e024b4aa33a39cbbc3cafbf5d52cf2e3be2d040/packages/morph/src/morph.js">Alpine's morph plugin</a></li>
+<li><a href="https://github.com/choojs/nanomorph">nanomorph</a> and <a href="https://github.com/tbranyen/diffhtml">diffHTML</a></li>
+</ul>
+<p><strong>The platform</strong></p>
+<ul>
+<li><a href="https://dom.spec.whatwg.org/#dom-parentnode-movebefore"><code>moveBefore</code> in the DOM standard</a> and on <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore">MDN</a></li>
+<li><a href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-streamhtml"><code>streamHTML</code> in the HTML standard</a></li>
+<li><a href="https://drafts.csswg.org/css-view-transitions-2/">CSS View Transitions Level 2</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API">Trusted Types</a></li>
+</ul>
+<p><strong>Cordis and Yjs</strong></p>
+<ul>
+<li><a href="https://github.com/cordiverse/paper">The paper's repository</a></li>
+<li><a href="https://github.com/cordiverse/cordis/blob/8dece7f6eaa8ee464ac62a2982476056f635cecf/packages/core/package.json">Cordis core manifest</a></li>
+<li><a href="https://github.com/deepseek-ai/deepseek-harness/blob/e018ed8b99eca2bef24dcd5299146e4e9ab002c4/packages/extensions/cordis-client-runner/README.md">DeepSeek Harness's page-side plugin runner</a></li>
+<li><a href="https://docs.yjs.dev/api/undo-manager">Y.UndoManager</a>, one undo step per request</li>
+<li><a href="https://github.com/ueberdosis/hocuspocus">Hocuspocus</a>, a Yjs server</li>
+</ul>
+<p><strong>Tailscale and Open Artifacts</strong></p>
+<ul>
+<li><a href="https://tailscale.com/kb/1193/tailscale-ssh">Tailscale SSH</a> and <a href="https://tailscale.com/kb/1244/tsnet">tsnet</a></li>
+<li><a href="https://github.com/openartifactsai/open-artifacts/blob/713688f9ee82f34afb161a27a5f6dcbd1d090537/docs/artifact-types.md#L89-L143">Open Artifacts storage per type</a></li>
+</ul>
+<p><strong>Interfaces that appear while a model writes</strong></p>
+<ul>
+<li><a href="https://github.com/google/A2UI">A2UI</a>: the model streams data against a fixed catalog of components, not HTML.</li>
+<li><a href="https://github.com/thesysdev/openui">OpenUI</a>: a compact language rendered into framework components as it streams.</li>
+<li><a href="https://github.com/modelcontextprotocol/ext-apps/blob/28501ce9f6db6f3adf170915ebdbb2dac6915da3/specification/2026-01-26/apps.mdx">MCP Apps</a>: HTML with script in a sandboxed frame, with a notification for partial input.</li>
+<li><a href="https://github.com/Michaelliv/pi-generative-ui/blob/d1abf2cb38fbf54c4b91d06677c700193d495887/README.md">pi-generative-ui</a>: partial HTML from a tool call, patched into its own window with morphdom.</li>
+</ul>
+<p>I found no public project that morphs script-free HTML into a trusted page and keeps behaviour in promoted plugins. If you know one, I would like to read it.</p>
+<p class="plain" style="margin-top:3rem">This page as plain Markdown: <a href="../morphium.txt">morphium.txt</a></p>
 </body>
 </html>
