@@ -4,6 +4,7 @@
 * [](#enoki-postmortem)
 * [](#algo-memory)
 * [](#free-compute-providers)
+* [](#morphium)
 
 [thomas@mecattaf.dev](mailto:thomas@mecattaf.dev)
 
