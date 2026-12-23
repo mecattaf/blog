@@ -49,14 +49,14 @@ This extends well to my NixOS-oriented view that, for the technical setup and co
 
 ## Heuristic
 
-The "trick" is recursion. This is Marwan's idea of having one "meta-project" that manages the rest, in a world where he used only Cowork spaces.
+The "trick" is recursion. This is a friend's idea of having one "meta-project" that manages the rest, in a world where they used only Cowork spaces.
 
 This is what OpenClaw started with: the "personal agent" characteristic that had a `soul.md`. In my case, given the centrality of `dsh`, there is the sway-next compositor plus gpuix as a layer-shell (with the wlroots-control surface that can augment the orchestrator).
 
 A superagent is therefore the "meta" tool that is equipped to apply processes to the full context of an agency:
 
 - Distilling whatever useful substrate can be externalized, so that future runs of the same action can be routed to the appropriate model with the appropriate thinking level. This is the "autoharness" concept, or previously the Tom Tunguz skill-distilling loop.
-- Centrally assigning open GitHub issues or other one-off bounded tasks with deliverables like "follow up with Nick about X by sending Y" (which becomes context gathering, using the CRM and email-sending tools). It schedules GitHub issue resolution as background tasks according to a priority order and the compute available at the time, in tandem with the Scheduler (a centralized, cron-style task scheduler) in a "smooth" way that politely waits for currently running workflows to finish. For example: "start the NixOS nightly package updates, but only flash them when the machine is free".
+- Centrally assigning open GitHub issues or other one-off bounded tasks with deliverables like "follow up with a contact about X by sending Y" (which becomes context gathering, using the CRM and email-sending tools). It schedules GitHub issue resolution as background tasks according to a priority order and the compute available at the time, in tandem with the Scheduler (a centralized, cron-style task scheduler) in a "smooth" way that politely waits for currently running workflows to finish. For example: "start the NixOS nightly package updates, but only flash them when the machine is free".
 
 The projects are interlinked. In that world, the "designer" agent is responsible for preparing the front-end user interfaces (based deeply on existing state-of-the-art interfaces, mainly claude-electron) that expose this functionality.
 
@@ -136,7 +136,7 @@ Task
 Write WebSocket handler for document updates
 ```
 
-This is a good illustration of what we can do. I have always had a sentiment that a filesystem-driven context engine was the right approach; it can be resurfaced from the OpenWebUI investigation days and some of the very early concepts I had with the Sodimo implementation.
+This is a good illustration of what we can do. I have always had a sentiment that a filesystem-driven context engine was the right approach; it can be resurfaced from the OpenWebUI investigation days and some of the very early concepts I had in an early client implementation.
 
 Paperclip also has the concept of a ticket system (a useful concept, but ugly naming). Cost tracking is immensely valuable, in the context of measuring cost savings as you distill value and run it on the optimal agent. A heartbeat is not the right mechanism for me; I prefer cron-style centralized scheduling. The heartbeat is conceptually wrong because the agent is an instance that is spawned to completion with given directives.
 
